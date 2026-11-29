@@ -4,7 +4,7 @@
 
 In this summative lab, you will complete a local full-stack AI application that helps users ask questions about a small approved knowledge base.
 
-The starter app includes a React frontend, a Flask backend, starter API routes, knowledge base files, environment configuration, and TODO comments in the key backend files. Your job is to complete the backend AI workflow so the frontend can send a question, the backend can retrieve relevant context, and the app can return a source-backed answer.
+The app includes a React frontend, a Flask backend, starter API routes, knowledge base files, environment configuration, and a completed backend AI workflow. The frontend sends a question, the backend retrieves relevant context, and the app returns a source-backed answer.
 
 You will not deploy this application. You will run it locally and focus on connecting the frontend, backend, vector database, model service, and RAG workflow.
 
@@ -97,29 +97,20 @@ summative-rag-knowledge-assistant-starter/
 
 ## What Is Already Provided
 
-The starter repository includes:
+The repository includes:
 
 - A React frontend interface
 - A Flask backend structure
 - A working `/api/health` route
-- A starter `/api/ask` route
+- An `/api/ask` route that validates and answers questions
 - Knowledge base documents in plain text format
 - A document loading and chunking helper
-- Starter files for vector retrieval and RAG workflow code
+- Chroma vector retrieval and RAG workflow code
 - Environment variable examples
-- TODO comments showing where you need to complete the implementation
 
-## What You Need to Complete
+## Completed Workflow
 
-You are responsible for completing the main backend AI workflow.
-
-You will complete TODOs in:
-
-- `server/app.py`
-- `server/vector_store.py`
-- `server/rag_service.py`
-
-Your completed app should allow a user to:
+The app allows a user to:
 
 1. Open the React frontend.
 2. Type a question about the knowledge base.
@@ -149,7 +140,7 @@ In this README, replace the placeholder section below with a short description o
 
 #### Response: Problem Definition
 
-Replace this section with 3–5 sentences that define the problem your assistant helps solve.
+Employees can use this assistant to find practical answers about onboarding, product support, security, and workplace FAQs without searching several documents. It uses the team's approved local knowledge base and returns the source file and an excerpt with each answer. Showing sources helps employees check the guidance and makes unsupported answers easier to spot. If the documents do not contain enough information, the assistant should say so rather than inventing a policy.
 
 ---
 
@@ -181,7 +172,16 @@ You do not need to build a new frontend from scratch. Use the provided frontend 
 
 #### Response: Design Notes
 
-Replace this section with a short outline or diagram showing how the parts of your application connect.
+```text
+Browser (React) → Flask POST /api/ask → RAG service
+                                      ├→ embed question → Chroma retrieves chunks
+                                      └→ prompt with chunks → Ollama generates answer
+Browser ← JSON answer and source excerpts ← Flask
+
+Knowledge base .txt files → loader/chunker → embedding model → Chroma
+```
+
+The frontend uses the Vite `/api` proxy to reach Flask on port 5555. The backend reads model, Chroma, retrieval, and frontend-origin settings from `server/.env` (created from `.env.example`).
 
 Example:
 
@@ -232,13 +232,13 @@ Refine your code based on what you find.
 
 #### Response: Sample Questions and Observations
 
-Replace this section with at least three sample questions and a short note about the answer and sources returned.
+I could not run sample questions in this workspace: the Python environment is missing Flask, Flask-CORS, python-dotenv, and ChromaDB, and the local Ollama service is not reachable. The expected source files are noted below; answer relevance and source usefulness still need to be confirmed after installing the dependencies and starting Ollama.
 
 | Sample Question | Was the Answer Relevant? | Were Useful Sources Returned? | Notes |
 |---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
+| What should I do if I cannot log into the product dashboard? | Not run here | Not run here | Expected source: `product_support.txt`. |
+| What should employees do if they receive a suspicious email? | Not run here | Not run here | Expected source: `security_guidelines.txt`. |
+| What should a new employee complete during the first week? | Not run here | Not run here | Expected source: `onboarding.txt`. |
 
 ---
 
@@ -311,15 +311,9 @@ On Windows PowerShell, activate the virtual environment with:
 .venv\Scripts\Activate.ps1
 ```
 
-### 3. Complete the Backend TODOs
+### 3. Backend Workflow
 
-Open these files and complete the TODO comments:
-
-- `server/app.py`
-- `server/vector_store.py`
-- `server/rag_service.py`
-
-The app will not fully work until these TODOs are completed.
+The Flask route, Chroma vector store, and Ollama RAG workflow are implemented in `server/app.py`, `server/vector_store.py`, and `server/rag_service.py`.
 
 ### 4. Seed the Knowledge Base
 
@@ -464,17 +458,11 @@ You may make small edits to the source files if allowed or instructed to by your
 
 ## RAG Workflow Description
 
-Replace this section with a short explanation of your completed RAG workflow.
+The React frontend posts a question to Flask's `/api/ask` route. The RAG service embeds the question with Ollama and asks Chroma for the closest stored chunks. It combines those chunks with the question in a prompt that tells the generation model to use only the supplied context. Ollama returns the answer; Flask sends it and source titles, filenames, chunk indexes, and excerpts to the frontend as JSON. Run `python seed_knowledge_base.py` from `server/` after starting Ollama to load or update the Chroma collection.
 
-Your explanation should include:
+The main implementation is in `server/app.py`, `server/vector_store.py`, and `server/rag_service.py`.
 
-- How the app receives a question
-- How the app retrieves relevant chunks
-- How the prompt is built
-- How the model service is called
-- How the answer and sources are returned
-
-Suggested format:
+Example data flow:
 
 ```text
 The frontend sends the user's question to the Flask /api/ask route.
@@ -489,39 +477,16 @@ The backend returns the generated answer and supporting sources to the frontend.
 
 ## Sample Questions
 
-Try at least three sample questions after your implementation is complete.
-
-You may use these sample questions or write your own:
-
-1. What should I do if I cannot log into the product dashboard?
-2. Why are source-backed answers important?
-3. What should employees do if they receive a suspicious email?
-4. What should a support agent do if the knowledge base does not answer a customer question?
-5. What should a new employee complete during the first week?
-
-Record your observations in the table below.
-
-| Sample Question | Was the Answer Relevant? | Were Useful Sources Returned? | Notes |
-|---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
+Three questions and the current run limitation are recorded in [Sample Questions and Observations](#response-sample-questions-and-observations). Re-run them locally once Ollama and the Python dependencies are available, then replace “Not run here” with your observed results.
 
 ---
 
 ## Known Limitations or Future Improvements
 
-Replace this section with notes after completing your project.
-
-Examples:
-
-- Improve chunking for longer documents.
-- Add clearer source display in the frontend.
-- Save chat history in a local database.
-- Add user feedback for helpful or unhelpful answers.
-- Improve prompt instructions for unsupported questions.
-- Expand the knowledge base with additional approved documents.
-- Improve error handling when the model service is unavailable.
+- Sample answer quality and source relevance have not been checked against a running Ollama model in this workspace.
+- Retrieval uses a fixed top-k count and simple overlapping word chunks; longer or more complex documents may need tuning.
+- The Chroma collection must be seeded after the embedding model is available.
+- There is no chat history or user feedback in this local prototype.
 
 ---
 

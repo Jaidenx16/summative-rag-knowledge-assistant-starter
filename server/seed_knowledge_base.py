@@ -4,11 +4,7 @@ from vector_store import seed_vector_store
 
 
 def main():
-    """
-    Load the provided knowledge base and store document chunks in Chroma.
-
-    Complete the TODOs in vector_store.py before running this script.
-    """
+    """Load the knowledge base and save its chunks in Chroma."""
     documents = load_text_documents(Config.KNOWLEDGE_BASE_PATH)
     chunks = build_chunks(documents)
 

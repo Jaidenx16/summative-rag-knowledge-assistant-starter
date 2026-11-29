@@ -5,7 +5,7 @@ from typing import Iterable, List
 
 @dataclass
 class DocumentChunk:
-    """A small piece of a source document prepared for retrieval."""
+    """One searchable piece of a source document."""
 
     id: str
     text: str
@@ -15,12 +15,7 @@ class DocumentChunk:
 
 
 def load_text_documents(folder_path: str) -> list[dict]:
-    """
-    Load plain text files from the provided knowledge base folder.
-
-    Returns:
-        A list of dictionaries with title, source filename, and text.
-    """
+    """Read the text files in the knowledge base folder."""
     folder = Path(folder_path)
 
     if not folder.exists():
@@ -48,12 +43,7 @@ def build_chunks(
     chunk_size: int = 120,
     overlap: int = 25,
 ) -> List[DocumentChunk]:
-    """
-    Convert loaded documents into overlapping word chunks.
-
-    This helper is provided so you can focus on the vector store
-    and RAG workflow.
-    """
+    """Split each document into overlapping chunks for search."""
     chunks: list[DocumentChunk] = []
 
     for document in documents:
@@ -80,14 +70,7 @@ def build_chunks(
 
 
 def chunk_text(text: str, chunk_size: int = 120, overlap: int = 25) -> list[str]:
-    """
-    Split text into overlapping chunks by word count.
-
-    Args:
-        text: Full document text.
-        chunk_size: Approximate number of words per chunk.
-        overlap: Number of words to repeat between chunks.
-    """
+    """Split text into word chunks, repeating a few words between them."""
     words = text.split()
 
     if not words:
@@ -110,7 +93,7 @@ def chunk_text(text: str, chunk_size: int = 120, overlap: int = 25) -> list[str]
 
 
 def _extract_title(text: str, fallback: str) -> str:
-    """Use the first non-empty line as the document title."""
+    """Use the first non-empty line as the title."""
     for line in text.splitlines():
         cleaned = line.strip()
         if cleaned:

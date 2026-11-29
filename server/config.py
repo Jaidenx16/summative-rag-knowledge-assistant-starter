@@ -5,7 +5,7 @@ load_dotenv()
 
 
 class Config:
-    """Application configuration loaded from environment variables."""
+    """Read app settings from the environment or .env file."""
 
     OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
     GENERATION_MODEL = os.getenv("GENERATION_MODEL", "llama3.2")

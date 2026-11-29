@@ -1,5 +1,6 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+import requests
 
 from config import Config
 from rag_service import answer_question
@@ -10,7 +11,7 @@ CORS(app, resources={r"/api/*": {"origins": Config.CLIENT_ORIGIN}})
 
 @app.get("/api/health")
 def health():
-    """Confirm that the backend is running."""
+    """Check that the backend is running."""
     return jsonify(
         {
             "status": "ok",
@@ -21,44 +22,25 @@ def health():
 
 @app.post("/api/ask")
 def ask_question():
-    """
-    Receive a question from the frontend and return an answer with sources.
+    """Answer a question using the knowledge base."""
+    data = request.get_json(silent=True)
+    question = data.get("question") if isinstance(data, dict) else None
 
-    TODO:
-    - Read JSON from the request body.
-    - Validate that the question exists and is not blank.
-    - Call answer_question(question).
-    - Return the result as JSON.
-    - Return a helpful error response if the question is missing.
-    """
-    data = request.get_json(silent=True) or {}
-    question = data.get("question", "").strip()
-
-    if not question:
+    if not isinstance(question, str) or not question.strip():
         return jsonify({"error": "Question is required."}), 400
 
-    # TODO:
-    # Replace this starter response by calling answer_question(question).
-    #
-    # Expected return shape:
-    # {
-    #     "answer": "...",
-    #     "sources": [...]
-    # }
-    #
-    # Example:
-    # result = answer_question(question)
-    # return jsonify(result), 200
-
-    return jsonify(
-        {
-            "error": (
-                "The /api/ask route is connected, but the RAG workflow is not implemented yet. "
-                "Complete the TODO in server/app.py."
-            ),
-            "sources": [],
-        }
-    ), 501
+    question = question.strip()
+    try:
+        return jsonify(answer_question(question)), 200
+    except requests.RequestException:
+        return jsonify(
+            {
+                "error": (
+                    "Could not connect to Ollama. Check that it is running and "
+                    "the configured models are installed."
+                )
+            }
+        ), 502
 
 
 if __name__ == "__main__":
